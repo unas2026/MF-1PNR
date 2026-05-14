@@ -1,0 +1,425 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mecánica de Fluidos - Ing. Robin Herrera</title>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']] },
+            startup: { typeset: false }
+        };
+    </script>
+    <script id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 10px; background-color: #f0f2f5; }
+        
+        #capaLogin {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #003366; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 1000; color: white;
+        }
+
+        .container { background: white; width: 100%; max-width: 600px; margin: 20px auto; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        
+        h2 { 
+            color: #003366; 
+            text-align: center; 
+            font-size: 1.1rem; 
+            margin-bottom: 20px; 
+            line-height: 1.4;
+            text-transform: uppercase;
+        }
+
+        .docente-info {
+            display: block;
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 8px;
+            font-weight: normal;
+        }
+
+        input, select { width: 100%; padding: 12px; margin: 6px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
+        
+        #btnFlotanteFS {
+            position: fixed; bottom: 20px; right: 20px; z-index: 999;
+            background: #ffcc00; color: #003366; border: none; 
+            width: 50px; height: 50px; border-radius: 50%;
+            font-size: 24px; cursor: pointer; display: none; align-items: center; justify-content: center;
+        }
+
+        #cronometroFlotante {
+            position: fixed; bottom: 80px; right: 20px; z-index: 999;
+            background: #003366; color: #ffcc00; border: 2px solid #ffcc00;
+            width: 70px; height: 45px; border-radius: 25px;
+            font-family: 'Courier New', monospace; font-size: 18px; font-weight: bold;
+            display: none; align-items: center; justify-content: center;
+        }
+
+        .bloque-titulo { background: #003366; color: white; padding: 12px; border-radius: 8px; margin: 20px 0 10px 0; font-weight: bold; text-align: center; font-size: 0.9rem; }
+        .pregunta { background: #fff; margin-bottom: 12px; padding: 15px; border-radius: 10px; border: 1px solid #ddd; border-left: 6px solid #003366; }
+        .pregunta p { margin: 0 0 10px 0; font-weight: bold; font-size: 1rem; color: #333; }
+        .opcion { display: flex; align-items: center; padding: 12px; margin: 8px 0; background: #f8f9fa; border: 1px solid #e4e6eb; border-radius: 8px; cursor: pointer; }
+        .opcion input { width: 20px; height: 20px; margin-right: 12px; flex-shrink: 0; }
+        
+        button { width: 100%; padding: 16px; margin-top: 15px; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
+        #btnEnviar { background: #003366; color: white; }
+        #btnDescargar { background: #28a745; color: white; display: none; }
+        .bloqueado { opacity: 0.6; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div id="capaLogin">
+    <h3 style="margin-bottom: 20px;">PRÁCTICA DE MECÁNICA DE FLUIDOS</h3>
+    <input type="password" id="passInput" placeholder="Clave de acceso" style="width: 200px; text-align: center;">
+    <button onclick="verificarAcceso()" style="width: 200px; background: #ffcc00; color: #003366;">INGRESAR</button>
+</div>
+
+<button id="btnFlotanteFS" onclick="activarFS()">⛶</button>
+<div id="cronometroFlotante">60:00</div>
+
+<div class="container" id="contenidoExamen" style="display: none;">
+    <h2>
+        PRIMERA PRÁCTICA NO REGISTRABLE DE MECÁNICA DE FLUIDOS
+        <span class="docente-info">DOCENTE: ING. ROBIN F. HERRERA CALERO</span>
+    </h2>
+    
+    <div id="identificacion">
+        <select id="estudianteSelect">
+        <option value="">-- Selecciona tu Nombre --</option>
+	<option value="AIRA CIERTO, AYMER YAMIR">AIRA CIERTO, AYMER YAMIR</option>
+	<option value="ALANIA EVARISTO, ARTURO CRISTIAN">ALANIA EVARISTO, ARTURO CRISTIAN</option>
+	<option value="ALVARADO MATTO, ANGEL JHORDAN">ALVARADO MATTO, ANGEL JHORDAN</option>
+	<option value="BENITO SALAZAR, DAYRON NILVER">BENITO SALAZAR, DAYRON NILVER</option>
+	<option value="CARHUA MARTINEZ, HARRY JINPOOL">CARHUA MARTINEZ, HARRY JINPOOL</option>
+	<option value="CARHUA TICLAVILCA, YORLIN RICHARD">CARHUA TICLAVILCA, YORLIN RICHARD</option>
+	<option value="CASTRO PAREDES, LEISTON AUGUSTO">CASTRO PAREDES, LEISTON AUGUSTO</option>
+	<option value="CHINCHANO ZELADA, JUAN GABRIEL">CHINCHANO ZELADA, JUAN GABRIEL</option>
+	<option value="DOLORES BETETA, ELY YECENIA">DOLORES BETETA, ELY YECENIA</option>
+	<option value="DÁVILA CAYAO, LEODÁN">DÁVILA CAYAO, LEODÁN</option>
+	<option value="ESPINOZA SIMON, JHON KEVIN">ESPINOZA SIMON, JHON KEVIN</option>
+	<option value="ESPIRITU FLORES, JESUS ANGEL">ESPIRITU FLORES, JESUS ANGEL</option>
+	<option value="EVARISTO PEREZ, YODITH">EVARISTO PEREZ, YODITH</option>
+	<option value="FLORES ESPINOZA, WALTER ENRIQUE">FLORES ESPINOZA, WALTER ENRIQUE</option>
+	<option value="FRANCIA RIOS, ENZO ALDO">FRANCIA RIOS, ENZO ALDO</option>
+	<option value="GARCIA LEON, LUIS JUNIOR">GARCIA LEON, LUIS JUNIOR</option>
+	<option value="GUTIERREZ GOMEZ, JEAN ALDO">GUTIERREZ GOMEZ, JEAN ALDO</option>
+	<option value="HIDALGO VALDIVIA, BRUNO ALEXANDER">HIDALGO VALDIVIA, BRUNO ALEXANDER</option>
+	<option value="HUACHEZ AGUILAR, MILAGROS">HUACHEZ AGUILAR, MILAGROS</option>
+	<option value="HUAMAN MORALES, JOSE FERNANDO">HUAMAN MORALES, JOSE FERNANDO</option>
+	<option value="HUAMAN SALAS, LUCAS LEVINDE">HUAMAN SALAS, LUCAS LEVINDE</option>
+	<option value="LASTRA REYES, MOISES">LASTRA REYES, MOISES</option>
+	<option value="LINO SHAQUIA, JACK WUAGNER">LINO SHAQUIA, JACK WUAGNER</option>
+	<option value="LOPEZ VILLANUEVA, ANGEL RAUL KENNETH">LOPEZ VILLANUEVA, ANGEL RAUL KENNETH</option>
+	<option value="LOZANO DURAN, FRANK JOSE">LOZANO DURAN, FRANK JOSE</option>
+	<option value="MENDOZA MUÑOZ, JELBI">MENDOZA MUÑOZ, JELBI</option>
+	<option value="MEZA RIVEROS, RAI DIOGO">MEZA RIVEROS, RAI DIOGO</option>
+	<option value="MOLINA CRUZ, LUIS ANGEL">MOLINA CRUZ, LUIS ANGEL</option>
+	<option value="MUÑOZ BARTOLO, MARX LUIGI">MUÑOZ BARTOLO, MARX LUIGI</option>
+	<option value="OLORTEGUI AGUIRRE, DIEGO HERNANDO">OLORTEGUI AGUIRRE, DIEGO HERNANDO</option>
+	<option value="ORELLANA ROJAS, JORGE LUIS">ORELLANA ROJAS, JORGE LUIS</option>
+	<option value="PALACIOS CHAVEZ, FRANK ROLIN">PALACIOS CHAVEZ, FRANK ROLIN</option>
+	<option value="PEREZ RODRIGUEZ, ARIEL SANTOS">PEREZ RODRIGUEZ, ARIEL SANTOS</option>
+	<option value="PEREZ SALAS, JULIO CESAR">PEREZ SALAS, JULIO CESAR</option>
+	<option value="PONCE BERAUN, FRANCO HERLY">PONCE BERAUN, FRANCO HERLY</option>
+	<option value="QUENTA CHAGUA, CHARLES HERNAN">QUENTA CHAGUA, CHARLES HERNAN</option>
+	<option value="RAMIREZ LUYO, JARIK RITTER">RAMIREZ LUYO, JARIK RITTER</option>
+	<option value="RAMIREZ OSORIO, GIANCARLO ALBERTO">RAMIREZ OSORIO, GIANCARLO ALBERTO</option>
+	<option value="RIVERA SANCHEZ, RAUL RAYGARDO">RIVERA SANCHEZ, RAUL RAYGARDO</option>
+	<option value="RUIZ GUTIERREZ, ABIGAIL ARACELLY">RUIZ GUTIERREZ, ABIGAIL ARACELLY</option>
+	<option value="SALAZAR VALDIVIA, FERNANDO ALEXIS">SALAZAR VALDIVIA, FERNANDO ALEXIS</option>
+	<option value="SALDAÑA RENGIFO, DANIEL">SALDAÑA RENGIFO, DANIEL</option>
+	<option value="SANCHEZ DAVILA, MICHEL">SANCHEZ DAVILA, MICHEL</option>
+	<option value="SANCHEZ LOPEZ, JHAMIR GHAMPIERO">SANCHEZ LOPEZ, JHAMIR GIANPIERO</option>
+	<option value="TAPULLIMA ABURTO, JERSON">TAPULLIMA ABURTO, JERSON</option>
+	<option value="TINEO OREZANO, CARLOS ANTONIO">TINEO OREZANO, CARLOS ANTONIO</option>
+	<option value="TORRES SOLANO, ALBERT ALEXIS">TORRES SOLANO, ALBERT ALEXIS</option>
+	<option value="VIDAL PEREZ, FRANCISCO">VIDAL PEREZ, FRANCISCO</option>            
+        </select>
+
+        <select id="curso">
+            <option value="Mecánica de Fluidos">Mecánica de Fluidos</option>
+        </select>
+        <input type="number" id="edad" placeholder="Edad del estudiante">
+    </div>
+
+    <div id="cuestionario"></div>
+    <div id="mensaje" style="text-align: center; font-weight: bold; margin: 10px; color: #d35400;"></div>
+    
+    <button onclick="enviarExamen()" id="btnEnviar">ENVIAR EXAMEN</button>
+    <button onclick="generarPDF()" id="btnDescargar">DESCARGAR REPORTE PDF</button>
+</div>
+
+<script>
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwgrbxUaf8WRA71a5cMhs_oI6dMLPerk9UGsy3sj7aCd1WePxaFclhBuj7U8IGrEsMWdA/exec";
+
+    let nspc = 0; let npf = 0; let examenEnviado = false; let resFinal = null;
+
+    // Solo preguntas de evaluación (Conocimiento)
+    const preguntasExamen = [
+        {
+            titulo: "BLOQUE ÚNICO: EVALUACIÓN DE CONOCIMIENTOS",
+            tipo: "evaluacion",
+            preguntas: [
+                { id: "p1", texto: "Desde la perspectiva de la mecánica , ¿cuál es la distinción cinemática fundamental entre un sólido elástico y un fluido (líquido o gas)?", opciones: ["Un fluido se deforma continuamente bajo la aplicación de un esfuerzo cortante por infinitesimal que este sea, mientras que el sólido alcanza un equilibrio estático.", "Los líquidos poseen una compresibilidad nula frente a los sólidos, mientras que los gases carecen de una superficie libre definida.", "La diferencia radica exclusivamente en la capacidad del sólido para soportar esfuerzos de tracción pura sin fractura inmediata.", "Un fluido se diferencia por su capacidad de adoptar la forma del recipiente, mientras que el sólido mantiene su volumen constante bajo cualquier campo gravitatorio."] },
+                { id: "p2", texto: "¿Cuál es el criterio técnico que define la transición de un flujo interno hacia un flujo en canal abierto dentro de una conducción circular?", opciones: ["La existencia de una superficie libre donde la presión es igual a la presión atmosférica local.", "La reducción del número de Reynolds por debajo del límite crítico de 2300.", "La transición de un régimen de flujo laminar a uno turbulento por rugosidad del material.", "El contacto total del fluido con el perímetro mojado de la sección transversal del conducto."] },
+                { id: "p3", texto: "En el análisis de sistemas neumáticos y aerodinámicos, ¿bajo qué condición técnica se permite tratar el flujo de un fluido compresible (como el aire) mediante las ecuaciones de flujo incompresible?", opciones: ["Cuando las variaciones de densidad son despreciables, típicamente a velocidades por debajo de Mach 0.3.", "Únicamente cuando el fluido se encuentra en condiciones de gas ideal a presiones menores a 1 atm.", "Cuando el número de Reynolds indica un régimen laminar con viscosidad constante.", "Cuando la temperatura del fluido permanece por debajo del punto de estancamiento termodinámico."] },
+		{ id: "p4", texto: "Al realizar el análisis aerodinámico de una aeronave comercial en vuelo de crucero, ¿cómo se clasifican técnicamente los flujos sobre el extradós del ala y a través de la turbina, respectivamente?", opciones: ["Flujo externo, al ser un campo de velocidades no confinado; y flujo interno, debido a que el fluido está limitado por fronteras sólidas.", "Flujo laminar de capa límite, por la viscosidad del aire; y flujo compresible supersónico, por la combustión interna.", "Flujo en canal abierto, por la presencia de una superficie libre de presión; y flujo confinado a presión constante.", "Ambos se consideran flujos externos, ya que el motor forma parte de la geometría total de la aeronave en contacto con la atmósfera."] },
+		{ id: "p5", texto: "En el contexto de la transferencia de calor y masa, ¿cómo se clasifica técnicamente el flujo de aire atmosférico que impacta sobre una torre de refrigeración y cuál es su origen físico?", opciones: ["Se clasifica como flujo forzado para la estructura, ya que el movimiento del fluido sobre el cuerpo es impulsado por una fuente externa de energía (gradiente de presión atmosférica).", "Se define como flujo natural o libre, puesto que el viento es un fenómeno meteorológico que ocurre sin intervención de máquinas como bombas o ventiladores.", "Se considera flujo convectivo puro, donde el movimiento es causado exclusivamente por las diferencias de densidad resultantes de los gradientes de temperatura.", "Se clasifica como flujo interno forzado, debido a que el aire debe atravesar los deflectores y empaques de la torre bajo condiciones de confinamiento."] },
+		{ id: "p6", texto: "El número de Mach ($Ma$) es un parámetro adimensional crítico en fluidos compresibles. Si un sensor de velocidad en una tubería de vapor indica un valor de $Ma = 2$, ¿qué interpretación física correcta se debe dar a esta medición?", opciones: ["La velocidad del fluido es estrictamente el doble de la velocidad de propagación de las ondas de presión (sonido) en ese medio específico.", "El flujo ha alcanzado una velocidad de 680 m/s, independientemente de la temperatura y presión del vapor.", "Se trata de un flujo transónico donde las fuerzas de inercia son exactamente el doble de las fuerzas viscosas.", "La densidad del fluido se ha duplicado debido al efecto de estancamiento por alcanzar condiciones críticas de flujo."] },
+		{ id: "p7", texto: "Si una aeronave mantiene una velocidad de crucero constante respecto al suelo ($V_{GS}$), ¿bajo qué condiciones técnicas podría variar su número de Mach ($Ma$) durante el trayecto?", opciones: ["Debido a las variaciones de la temperatura atmosférica, ya que la velocidad del sonido es función de la raíz cuadrada de la temperatura absoluta del medio.", "Únicamente si la aeronave atraviesa una zona de baja presión, lo que altera la densidad pero no la velocidad del sonido.", "El número de Mach permanecerá constante siempre que no varíe la potencia de los motores, independientemente de las condiciones climáticas.", "Solo si existe un cambio en la viscosidad cinemática del aire que altere el número de Reynolds simultáneamente."] },
+		{ id: "p8", texto: "Durante el análisis de un sistema de ventilación industrial donde el aire fluye con un número de Mach de $Ma = 0.12$, ¿es técnicamente aceptable aplicar las ecuaciones de flujo incompresible?", opciones: ["Sí, porque a ese número de Mach los cambios en la densidad del fluido son inferiores al 5%, cumpliendo el criterio de $Ma < 0.3$.", "No, ya que al ser el aire un gas, su densidad es intrínsecamente variable bajo cualquier gradiente de presión por pequeño que sea.", "Solo si el flujo se mantiene estrictamente en régimen laminar, independientemente de la magnitud del número de Mach.", "Sí, pero únicamente si la temperatura del sistema se mantiene por encima del punto de rocío para evitar la condensación."] },
+		{ id: "p9", texto: "¿A qué fenómeno físico se atribuye la condición de 'no deslizamiento' en la interfaz entre un fluido en movimiento y una frontera sólida rígida?", opciones: ["A la viscosidad del fluido, que genera fuerzas de adhesión molecular provocando que la velocidad relativa en la pared sea nula.", "A la rugosidad absoluta de la superficie, la cual detiene mecánicamente las partículas de la subcapa laminar.", "Al equilibrio hidrostático que se alcanza cuando la presión de estancamiento iguala a la presión atmosférica.", "A la tensión superficial del líquido, que impide el movimiento tangencial de las moléculas en contacto con el sólido."] },
+		{ id: "p10", texto: "¿Cómo se define la 'capa límite' en un flujo externo y cuál es el mecanismo físico responsable de su crecimiento sobre una superficie sólida?", opciones: ["Es la región adyacente a la pared donde los gradientes de velocidad son significativos debido a la condición de no-deslizamiento.", "Es el espesor de fluido donde la presión dinámica se anula por completo debido a la rugosidad de la superficie sólida.", "Es la zona del flujo donde los efectos viscosos son despreciables y el fluido se comporta como un fluido ideal o no viscoso.", "Es la distancia desde la pared hasta el punto donde la velocidad del fluido es exactamente el 50% de la velocidad de la corriente libre."] },
+		{ id: "p11", texto: "En el análisis de sistemas termo-fluidodinámicos, ¿cuál es la definición técnica de un 'proceso de flujo estacionario' (steady flow)?", opciones: ["Un régimen donde las propiedades del fluido en cualquier punto espacial no presentan variaciones respecto al tiempo.", "Un flujo donde la velocidad de todas las partículas es idéntica en cualquier sección transversal del conducto.", "Un proceso donde el fluido se mantiene en reposo absoluto dentro de las fronteras del volumen de control.", "Un sistema donde la masa total contenida aumenta linealmente con el tiempo sin afectar la presión."] },
+		{ id: "p12", texto: "Dentro del análisis tensional de un elemento de fluido, ¿cómo se definen técnicamente el esfuerzo cortante y la presión hidrostática?", opciones: ["El esfuerzo cortante es la componente tangencial de la fuerza por unidad de área, mientras que la presión es el esfuerzo normal en un fluido en reposo.", "La presión es la fuerza total aplicada sobre un volumen, mientras que el esfuerzo cortante es la componente perpendicular a la superficie.", "El esfuerzo cortante es una propiedad termodinámica del fluido, mientras que la presión depende únicamente de la viscosidad cinemática.", "Ambos son componentes vectoriales perpendiculares a la cara del elemento de fluido, diferenciándose solo por su magnitud escalar."] },
+		{ id: "p13", texto: "En la termofluidos, ¿cómo se define la frontera de un sistema y cuál es su función principal en el análisis de ingeniería?", opciones: ["Es la superficie real o imaginaria que separa la región de estudio de sus alrededores, permitiendo definir los flujos de masa y energía.", "Es el límite físico indeformable que impide la interacción entre la materia interna y el campo gravitatorio externo.", "Representa exclusivamente el volumen ocupado por el fluido en estado estacionario, excluyendo las paredes del conducto.", "Es la región de masa constante que se ubica fuera del sistema y que no interactúa con los cambios de presión internos."] },
+		{ id: "p14", texto: "Al estudiar la aceleración de un gas a través de una boquilla (nozzle), ¿cuál es la definición técnica del sistema elegido y qué tipo de sistema representa?", opciones: ["Es un volumen de control (sistema abierto), definido por la superficie interna de la boquilla y las secciones transversales de entrada y salida.", "Es un sistema cerrado, ya que el gas está limitado por las paredes sólidas de la boquilla durante todo el proceso de expansión.", "Se define como una masa de control, puesto que se sigue a una cantidad fija de partículas de gas desde la entrada hasta la salida.", "Es un sistema aislado, debido a que no existe intercambio de calor ni trabajo con los alrededores durante la aceleración del fluido."] },
+		{ id: "p15", texto: "En la ingeniería de procesos, ¿qué criterio fundamental diferencia a un 'sistema cerrado' de un 'volumen de control'?", opciones: ["La transferencia de masa a través de la frontera: el sistema cerrado mantiene una masa fija, mientras que en el volumen de control la masa puede entrar y salir.", "La capacidad de realizar trabajo: el volumen de control solo realiza trabajo de flujo, mientras que el sistema cerrado solo realiza trabajo de frontera.", "El tipo de frontera: los sistemas cerrados solo poseen fronteras reales y rígidas, mientras que los volúmenes de control solo poseen fronteras imaginarias.", "La conservación de la energía: un sistema cerrado siempre conserva su energía interna, mientras que un volumen de control siempre es adiabático."] },
+		{ id: "p16", texto: "Al analizar el ciclo de operación de un compresor reciprocante de aire, ¿cómo evoluciona la clasificación del sistema (aire dentro del cilindro) durante las diferentes etapas del proceso?", opciones: ["Se comporta como un sistema cerrado durante la carrera de compresión, pero actúa como un volumen de control durante las etapas de admisión y escape.", "Es estrictamente un sistema aislado en todas sus fases, ya que el pistón impide cualquier intercambio de energía con el exterior.", "Se clasifica permanentemente como un volumen de control, puesto que el volumen del cilindro cambia continuamente durante el movimiento del émbolo.", "Se considera una masa de control invariable, debido a que el aire que sale es exactamente igual en masa al aire que ingresa en cada ciclo."] },
+		{ id: "p17", texto: "Dentro del sistema inglés de unidades, ¿cuál es la distinción técnica fundamental entre la libra-masa ($lbm$) y la libra-fuerza ($lbf$)?", opciones: ["La $lbm$ es una unidad de cantidad de materia, mientras que la $lbf$ es la fuerza necesaria para acelerar $1 \\ lbm$ a $32.174 \\ ft/s^2$.", "Son unidades equivalentes y numéricamente iguales en cualquier campo gravitacional, diferenciándose solo en su aplicación termodinámica.", "La $lbm$ se utiliza exclusivamente para fluidos en reposo y la $lbf$ para fluidos en movimiento donde existe aceleración centrípeta.", "La $lbf$ es una unidad básica del sistema internacional, mientras que la $lbm$ es una unidad derivada que depende de la presión atmosférica local."] },
+		{ id: "p18", texto: "Si una ficha técnica indica que un motor de reacción genera un empuje de 15,000 'libras', ¿a qué magnitud física y unidad específica se refiere técnicamente este valor?", opciones: ["Se refiere a la libra-fuerza ($lbf$), dado que el empuje es una magnitud de fuerza y la $lbf$ es su unidad correspondiente en el sistema inglés.", "Se refiere a la libra-masa ($lbm$), porque el empuje se define como el flujo másico que atraviesa la sección de salida del motor.", "Es una unidad adimensional que representa la relación entre la masa del combustible y la fuerza de sustentación generada por el ala.", "Se refiere indistintamente a $lbm$ o $lbf$, ya que en la superficie terrestre ambos valores son numéricamente idénticos y conceptualmente iguales."] },
+		{ id: "p19", texto: "Desde la perspectiva del análisis dimensional, ¿por qué la unidad 'año luz' se clasifica como una longitud y no como una unidad de tiempo?", opciones: ["Porque es el producto de una velocidad (L/T) por un tiempo (T), lo que resulta dimensionalmente en una longitud (L).", "Porque representa el tiempo que tarda la luz en completar una órbita terrestre, ajustado por la constante de gravitación.", "Porque es una unidad de frecuencia inversa que define la propagación de ondas electromagnéticas en el vacío absoluto.", "Porque se define como la masa de un fotón multiplicada por la distancia recorrida en un año solar medio."] },
+		{ id: "p20", texto: "Si un vehículo se desplaza a una velocidad constante de 80 km/h tanto en una llanura como en una pendiente ascendente, ¿cuál es el valor de la fuerza neta resultante en ambos escenarios?", opciones: ["La fuerza neta es cero en ambos casos, ya que al no existir aceleración (a = 0), la sumatoria de fuerzas externas debe ser nula según la Segunda Ley de Newton.", "Es mayor en la cuesta arriba porque el motor debe vencer la componente del peso, generando una fuerza neta positiva en la dirección del movimiento.", "Es cero en la carretera horizontal, pero es negativa en la pendiente debido a que la fuerza de gravedad se opone al avance del vehículo.", "Depende exclusivamente del coeficiente de fricción de los neumáticos, siendo la fuerza neta igual a la fuerza de rozamiento cinético."] },
+		{ id: "p21", texto: "Un ingeniero debe decidir entre comprar un bistec de $12 \\ oz$ a $3.15$ dólares o uno de $320 \\ g$ a $3.30$ dólares (misma calidad). ¿Cuál representa la mejor inversión económica por unidad de masa?", opciones: ["El de $320 \\ g$ es mejor compra, ya que su masa equivalente es de $11.29 \\ oz$, resultando en un menor costo por gramo.", "El de $12 \\ oz$ es mejor compra, ya que su masa es de aproximadamente $340.2 \\ g$, ofreciendo más producto por un precio menor.", "Ambos representan exactamente la misma oferta, ya que al convertir $12 \\ oz$ al sistema métrico se obtienen exactamente $320 \\ g$.", "La compra en el mercado internacional es superior porque el precio unitario por onza es menor a pesar del costo nominal más alto."] },
+		{ id: "p22", texto: "Determine el peso en Newtons ($N$) de un componente de maquinaria que posee una masa de $150 \\ kg$ en una ubicación geográfica donde la aceleración de la gravedad es $g = 9.6 \\ m/s^2$.", opciones: ["$1,440 \\ N$", "$1,471 \\ N$", "$1,532 \\ N$", "$1,380 \\ N$"] },
+		{ id: "p23", texto: "Se llena un tanque de plástico de $6 \\ kg$ con un volumen de $0.18 \\ m^3$ de agua líquida ($\rho = 1000 \\ kg/m^3$). Considerando $g = 9.81 \\ m/s^2$, ¿cuál es el peso total del sistema combinado?", opciones: ["$1,825 \\ N$", "$1,766 \\ N$", "$1,884 \\ N$", "$1,235 \\ N$"] },
+		{ id: "p24", texto: "Si una sustancia tiene una masa de $1 \\ kg$, ¿cuáles son sus valores de peso equivalentes en unidades de $N$, $kN$ y $lbf$, considerando $g = 9.81 \\ m/s^2$?", opciones: ["$9.81 \\ N$, $0.00981 \\ kN$ y $2.21 \\ lbf$.", "$1 \\ N$, $0.001 \\ kN$ y $1 \\ lbf$.", "$9.81 \\ N$, $9.81 \\ kN$ y $32.2 \\ lbf$.", "$0.101 \\ N$, $0.0001 \\ kN$ y $0.453 \\ lbf$."] },
+		{ id: "p25", texto: "Determine el peso en Newtons ($N$) de un objeto que posee una masa de $150 \\ kg$ en una ubicación donde la aceleración de la gravedad es $g = 9.6 \\ m/s^2$.", opciones: ["$1,440 \\ N$", "$1,470 \\ N$", "$1,500 \\ N$", "$1,380 \\ N$"] },
+		{ id: "p26", texto: "Se requiere calcular la masa y el peso del aire en una habitación de $6 \\ m \\times 6 \\ m \\times 8 \\ m$, con una densidad de $1.16 \\ kg/m^3$ y $g = 9.81 \\ m/s^2$. ¿Cuáles son los valores obtenidos?", opciones: ["Masa: $334.1 \\ kg$; Peso: $3,277 \\ N$", "Masa: $288.0 \\ kg$; Peso: $2,825 \\ N$", "Masa: $334.1 \\ kg$; Peso: $3,408 \\ N$", "Masa: $375.2 \\ kg$; Peso: $3,680 \\ N$"] },
+		{ id: "p27", texto: "Al resolver un problema, se obtiene la ecuación $E = 16 \\ kJ + 7 \\ kJ/kg$. ¿Cuál es el error dimensional presente y cómo debe corregirse técnicamente?", opciones: ["Los términos no son aditivos por tener unidades distintas; el segundo término debe multiplicarse por la masa ($m$) para que ambos representen energía total ($kJ$).", "No hay error, ya que los kilojulios son la unidad base y el denominador $/kg$ se cancela automáticamente al considerar un sistema unitario.", "El error es de magnitud, se debe dividir el primer término por la gravedad para convertir la energía en energía específica.", "La ecuación es correcta solo si el sistema se encuentra en condiciones estándar, donde la masa es numéricamente igual a la unidad."] },
+		{ id: "p28", texto: "Un astronauta de $195 \\ lbm$ utiliza una báscula de resorte y una balanza de platillos en la Luna ($g = 5.48 \\ ft/s^2$). ¿Qué lecturas obtendrá en cada instrumento respectivamente?", opciones: ["$33.2 \\ lbf$ en la báscula de resorte y $195 \\ lbf$ en la balanza de platillos.", "$195 \\ lbf$ en la báscula de resorte y $33.2 \\ lbf$ en la balanza de platillos.", "$33.2 \\ lbf$ en ambos instrumentos, ya que la gravedad es la misma para ambos.", "$195 \\ lbf$ en ambos instrumentos, porque la masa del astronauta no cambia."] }
+
+            ]
+        }
+    ];
+
+    function verificarAcceso() {
+        if (document.getElementById("passInput").value === "4622") {
+            document.getElementById("capaLogin").style.display = "none";
+            document.getElementById("contenidoExamen").style.display = "block";
+            document.getElementById("btnFlotanteFS").style.display = "flex";
+            document.getElementById("cronometroFlotante").style.display = "flex";
+            renderizarPreguntas();
+            iniciarTemporizador(60 * 60);
+            activarFS();
+        } else { alert("Clave incorrecta"); }
+    }
+
+function renderizarPreguntas() {
+    const cuestionarioDiv = document.getElementById('cuestionario');
+    cuestionarioDiv.innerHTML = ""; 
+    preguntasExamen.forEach(b => {
+        const divT = document.createElement('div');
+        divT.className = 'bloque-titulo';
+        divT.innerText = b.titulo;
+        cuestionarioDiv.appendChild(divT);
+        b.preguntas.forEach(p => {
+            // Creamos una copia de las opciones y las mezclamos
+            const opcionesMezcladas = [...p.opciones].sort(() => Math.random() - 0.5);
+            
+            const pDiv = document.createElement('div');
+            pDiv.className = `pregunta`;
+            pDiv.innerHTML = `<p>${p.texto}</p>` + opcionesMezcladas.map(opt => 
+                `<label class="opcion"><input type="radio" name="${p.id}" value="${opt}"><span>${opt}</span></label>`).join('');
+            cuestionarioDiv.appendChild(pDiv);
+        });
+    });
+    if (window.MathJax) window.MathJax.typeset();
+}
+
+    async function enviarExamen() {
+        if(examenEnviado) return;
+        const sel = document.getElementById('estudianteSelect').value;
+        const edd = document.getElementById('edad').value;
+        if(!sel || !edd) return alert("Complete su Nombre y Edad antes de enviar.");
+
+        document.getElementById('btnEnviar').disabled = true;
+        document.getElementById('mensaje').innerText = "Enviando a Google Sheets... espere.";
+        
+        const payload = {
+            apellidos: sel.split(', ')[0],
+            nombres: sel.split(', ')[1],
+            curso: document.getElementById('curso').value,
+            edad: edd,
+            nspc: nspc,
+            npf: npf,
+            respuestas: {}
+        };
+
+        preguntasExamen.forEach(b => b.preguntas.forEach(p => {
+            payload.respuestas[p.id] = document.querySelector(`input[name="${p.id}"]:checked`)?.value || "Sin respuesta";
+        }));
+
+        try {
+            const r = await fetch(URL_SCRIPT, { method: 'POST', body: JSON.stringify(payload) });
+            resFinal = await r.json();
+            examenEnviado = true;
+            document.getElementById('mensaje').innerHTML = `Examen enviado con éxito. Nota: ${resFinal.nota}`;
+            document.getElementById('btnEnviar').style.display = "none";
+            document.getElementById('btnDescargar').style.display = "block";
+            document.getElementById('cronometroFlotante').style.display = "none";
+            document.getElementById('cuestionario').classList.add('bloqueado');
+        } catch (e) {
+            alert("Error de conexión. Intente nuevamente.");
+            document.getElementById('btnEnviar').disabled = false;
+            document.getElementById('mensaje').innerText = "";
+        }
+    }
+
+    // Funciones de control adicionales
+    function iniciarTemporizador(tiempo) {
+        const display = document.getElementById('cronometroFlotante');
+        const t = setInterval(() => {
+            if (examenEnviado) { clearInterval(t); return; }
+            let m = Math.floor(tiempo / 60);
+            let s = tiempo % 60;
+            display.textContent = `${m}:${s < 10 ? '0'+s : s}`;
+            if (tiempo <= 0) { clearInterval(t); enviarExamen(); }
+            tiempo--;
+        }, 1000);
+    }
+
+    function activarFS() {
+        const doc = document.documentElement;
+        if (doc.requestFullscreen) doc.requestFullscreen();
+    }
+
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) nspc++; });
+    window.addEventListener('blur', () => { npf++; });
+// --- AGREGAR ESTA FUNCIÓN QUE FALTABA ---
+function limpiarMath(texto) {
+    if (!texto) return "";
+    return texto.toString().replace(/\$/g, "").replace(/\\/g, "");
+}
+
+function generarPDF() {
+        const { jsPDF } = window.jspdf;
+        // Creamos el DOC en formato A4 y unidades en mm
+        const doc = new jsPDF('p', 'mm', 'a4'); 
+        
+        // Validar que resFinal tenga datos
+        if (!resFinal || !resFinal.detalles) {
+            return alert("Error: No se recibieron detalles del servidor. Asegúrese de haber enviado el examen.");
+        }
+
+        const full = document.getElementById('estudianteSelect').value || "Estudiante_Anonimo";
+        const cur = document.getElementById('curso').value || "Curso";
+
+        // --- ENCABEZADO ESTÉTICO ---
+        doc.setFillColor(0, 51, 102); // Azul oscuro UCH
+        doc.rect(0, 0, 210, 40, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(18);
+        doc.setFont("helvetica", "bold");
+        doc.text("REPORTE DE EVALUACIÓN", 105, 18, { align: "center" });
+        doc.setFontSize(10);
+        doc.text("DOCENTE: ING. ROBIN FERNANDO HERRERA CALERO", 105, 28, { align: "center" });
+        doc.text(cur.toUpperCase(), 105, 35, { align: "center" });
+
+        // --- CUADRO DE INFORMACIÓN DEL ESTUDIANTE ---
+        doc.setTextColor(0, 0, 0);
+        doc.setDrawColor(0, 51, 102);
+        doc.rect(15, 45, 180, 25);
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "normal");
+        doc.text(`ESTUDIANTE: ${full}`, 20, 55);
+        doc.text(`CURSO: ${cur}`, 20, 62);
+        
+        // Cuadro de Puntaje
+        doc.setFillColor(230, 230, 230);
+        doc.rect(155, 47, 35, 21, 'F');
+        doc.setTextColor(0, 0, 0);
+        doc.setFont("helvetica", "bold");
+        doc.text("PUNTAJE", 172.5, 53, { align: "center" });
+        doc.setFontSize(16);
+        doc.text(`${resFinal.nota}`, 172.5, 63, { align: "center" });
+
+        // --- DETALLE DE PREGUNTAS Y RESPUESTAS ---
+        let y = 85; // Coordenada inicial de contenido
+        let mapaPreguntas = {};
+        // Mapeamos ID de pregunta a su texto para buscarlo rápido
+        preguntasExamen.forEach(b => b.preguntas.forEach(p => mapaPreguntas[p.id] = p.texto));
+
+        resFinal.detalles.forEach((det, i) => {
+            // Control de salto de página (Margen inferior aproximado 260mm)
+            if (y > 260) { 
+                doc.addPage(); 
+                y = 25; // Reiniciar Y en la nueva página
+            }
+            
+            // 1. Enunciado de la Pregunta
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(0,0,0);
+            
+            const textoLimpio = limpiarMath(mapaPreguntas[det.id] || "Pregunta no encontrada");
+            const enunciado = `${i + 1}. ${textoLimpio}`;
+            
+            // Ajustar texto al ancho de la página (175mm)
+            const lineas = doc.splitTextToSize(enunciado, 175);
+            doc.text(lineas, 20, y);
+            
+            // Calculamos el salto según el número de líneas del enunciado (7mm por línea)
+            y += (lineas.length * 7); 
+
+            // Control de salto de página antes de poner la respuesta
+            if (y > 270) { doc.addPage(); y = 25; }
+
+            // 2. Respuesta del Usuario y Estado
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9);
+            
+            // Texto de "Tu respuesta:"
+            const txtTuRpta = `Tu respuesta: ${limpiarMath(det.respuesta)}`;
+            // Dividir si es muy larga para que no pise el estado
+            const lineasRpta = doc.splitTextToSize(txtTuRpta, 130); 
+            doc.text(lineasRpta, 25, y);
+
+            // 3. Imprimir Estado (CORRECTO/INCORRECTO)
+            doc.setFont("helvetica", "bold");
+            if (det.estado === "Correcto") {
+                doc.setTextColor(40, 167, 69); // Verde
+                doc.text("CORRECTO ✓", 165, y, { align: "left" });
+                // --- SOLUCIÓN: Incremento de Y adecuado para Correcto ---
+                y += (lineasRpta.length * 5) + 5; 
+            } else if (det.estado === "Incorrecto") {
+                doc.setTextColor(220, 53, 69); // Rojo
+                doc.text("INCORRECTO ✗", 165, y, { align: "left" });
+                
+                // Salto para la respuesta esperada
+                y += (lineasRpta.length * 5); 
+                
+                // Mostrar Respuesta Esperada
+                doc.setFont("helvetica", "italic");
+                doc.setTextColor(100, 100, 100); // Gris
+                const txtEsperada = `Respuesta esperada: ${limpiarMath(det.correcta)}`;
+                const lineasEsp = doc.splitTextToSize(txtEsperada, 160);
+                doc.text(lineasEsp, 25, y);
+                
+                // Espacio final del bloque incorrecto
+                y += (lineasEsp.length * 5) + 5;
+            } else {
+                // Caso por defecto (Perfil u otros)
+                doc.setTextColor(150, 150, 150);
+                doc.text(det.estado.toUpperCase(), 165, y, { align: "left" });
+                y += (lineasRpta.length * 5) + 5;
+            }
+            
+            // Separación extra entre preguntas
+            y += 5; 
+            // Restablecer color por defecto
+            doc.setTextColor(0, 0, 0); 
+        });
+
+        // Guardar el PDF
+        const nombreArchivo = `Reporte_${full.replace(/[^a-z0-9]/gi, '_')}.pdf`;
+        doc.save(nombreArchivo);
+    }
+</script>
+</body>
+</html>
